@@ -13,7 +13,7 @@ python -m pip install -r requirements-offline.txt
 python -m unittest discover -s tests -v
 ```
 
-These checks need no credentials, database, model download or external requests. They exercise real Markdown, text, CSV and XLSX parsing, plus controlled Pinecone lifecycle adapters.
+These checks need no credentials, database, model download or external requests. They exercise real Markdown, text, CSV and XLSX parsing, plus controlled Pinecone lifecycle and stateful ingestion adapters. They cover partial uploads, deletion retries, content changes, cache persistence and local writer exclusion.
 
 ## SOP ingestion startup
 
@@ -21,11 +21,13 @@ These checks need no credentials, database, model download or external requests.
 
 Live ingestion additionally needs the dependencies in `requirements.txt`, `PINECONE_API_KEY`, optional OpenAI credentials for `Embeddings_model=OPENAI`, and approved policy documents under `data/policy/`. The default LOCAL mode uses `BAAI/bge-m3` and needs model weights. Full provider and local-model dependency installation has not been verified. No configured environment, policy sample, raw dataset or ingestion cache is included in this working copy.
 
+Incremental ingestion uses a local journal and uploads replacements before deleting tracked old IDs. Empty parses and remote failures remain retryable. Legacy caches require a reviewed migration; do not discard them. First ingestion requires an empty managed target. See [ingestion verification](docs/INGESTION_VERIFICATION.md) for recovery steps, migration limits and SQL/outbound boundaries.
+
 The SQL Server setup script expects an operator-supplied SQLCMD `AgentPassword` variable. It creates database principals and grants and must be reviewed before execution. The legacy CSV loader replaces its target table. No SQL setup or data load was executed during offline verification.
 
 ## Status and scope
 
-Day 1 implements non-destructive SOP startup and a runnable offline parser/lifecycle foundation. [Delivery plan](docs/DELIVERY_PLAN.md) tracks the remaining segments and validation limits. The UI, SQL tools, providers, model routing and full ingestion transactions have not been verified.
+Two local work segments implement non-destructive SOP startup and retryable incremental ingestion, with an offline parser/lifecycle/journal foundation. [Delivery plan](docs/DELIVERY_PLAN.md) tracks the remaining segments and validation limits. The UI, SQL tools, live providers and model routing have not been verified. Ingestion has no distributed transaction or reader isolation.
 
 ## Attribution and rights
 

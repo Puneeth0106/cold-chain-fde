@@ -141,6 +141,38 @@ class ImportAndStartupTests(unittest.TestCase):
         pinecone.Pinecone.return_value.Index.assert_not_called()
         store.PineconeVectorStore.assert_not_called()
 
+    def test_successful_startup_connects_journal_to_same_target(self):
+        module = importlib.import_module('scripts.ingest_sop_pinecone')
+        pinecone, vector_store, openai = Mock(), Mock(), Mock()
+        with patch.dict(sys.modules, {'dotenv': Mock(), 'pinecone': pinecone,
+                                      'langchain_pinecone': vector_store,
+                                      'langchain_openai': openai}):
+            with patch.dict('os.environ', {'PINECONE_API_KEY': 'offline-placeholder',
+                                          'Embeddings_model': 'OPENAI'}):
+                with patch.object(module, 'ensure_index'):
+                    with patch.object(module, 'synchronize', return_value={'updated': 1}) as sync:
+                        module.main()
+        openai.OpenAIEmbeddings.assert_called_once_with(model='text-embedding-ada-002')
+        kwargs = sync.call_args.kwargs
+        self.assertEqual(kwargs['scope'], {'index': 'fde-sop-index-openai',
+                                          'namespace': '',
+                                          'embedding': 'openai:text-embedding-ada-002'})
+        self.assertIs(kwargs['index'], pinecone.Pinecone.return_value.Index.return_value)
+        self.assertIs(kwargs['store'], vector_store.PineconeVectorStore.return_value)
+        self.assertIs(kwargs['parser'], module.parse_and_chunk_document)
+
+    def test_ingestion_failure_propagates_out_of_cli_main(self):
+        module = importlib.import_module('scripts.ingest_sop_pinecone')
+        from scripts.ingestion_state import IngestionFailed
+        with patch.dict(sys.modules, {'dotenv': Mock(), 'pinecone': Mock(),
+                                      'langchain_pinecone': Mock(), 'langchain_openai': Mock()}):
+            with patch.dict('os.environ', {'PINECONE_API_KEY': 'offline-placeholder',
+                                          'Embeddings_model': 'OPENAI'}):
+                with patch.object(module, 'ensure_index'):
+                    with patch.object(module, 'synchronize', side_effect=IngestionFailed({'test.txt': 'ValueError'})):
+                        with self.assertRaises(IngestionFailed):
+                            module.main()
+
 
 if __name__ == '__main__':
     unittest.main()
