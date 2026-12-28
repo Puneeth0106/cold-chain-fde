@@ -41,6 +41,30 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(docs[0].page_content, 'item: box | limit: 7')
         self.assertIn('comment: test', docs[1].page_content)
 
+    def test_pdf_extracts_real_text_and_page_metadata(self):
+        from pypdf import PdfWriter
+        from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
+        writer = PdfWriter()
+        page = writer.add_blank_page(width=612, height=792)
+        font = DictionaryObject({
+            NameObject("/Type"): NameObject("/Font"),
+            NameObject("/Subtype"): NameObject("/Type1"),
+            NameObject("/BaseFont"): NameObject("/Helvetica"),
+        })
+        page[NameObject("/Resources")] = DictionaryObject({
+            NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)})
+        })
+        stream = DecodedStreamObject()
+        stream.set_data(b"BT /F1 12 Tf 72 720 Td (Synthetic cargo handling fixture.) Tj ET")
+        page[NameObject("/Contents")] = writer._add_object(stream)
+        path = self.root / "fixture.pdf"
+        with path.open("wb") as output:
+            writer.write(output)
+        docs = parse_and_chunk_document(path)
+        self.assertEqual(len(docs), 1)
+        self.assertIn("Synthetic cargo handling fixture.", docs[0].page_content)
+        self.assertEqual(docs[0].metadata["page_number"], 1)
+
     def test_excel_uses_real_reader(self):
         import pandas as pd
         path = self.root / 'fixture.xlsx'

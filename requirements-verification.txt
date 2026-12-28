@@ -1,0 +1,5 @@
+-r requirements-offline.txt
+streamlit==1.62.0
+SQLAlchemy==2.0.52
+python-dotenv==1.2.3
+requests==2.32.5

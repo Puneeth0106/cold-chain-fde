@@ -21,7 +21,19 @@ if str(project_root) not in sys.path:
 
 load_dotenv(project_root / ".env")
 
-# Import the compiled graph and tools list dynamically
+# Stop before importing provider-backed tools or creating database engines.
+st.set_page_config(
+    page_title="FDE Supply Chain Dispatch Console", page_icon="🧊",
+    layout="wide", initial_sidebar_state="expanded",
+)
+missing = [name for name in ("PINECONE_API_KEY", "SQL_AGENT_PASSWORD")
+           if not os.getenv(name, "").strip()]
+if missing:
+    st.title("Cold-Chain Incident Control Dashboard")
+    st.error("Missing required configuration: " + ", ".join(missing))
+    st.info("Copy .env.example to .env, set the required values, and reload the app.")
+    st.stop()
+
 from src.orchestrator import fde_agent
 
 # ==========================================
@@ -67,13 +79,6 @@ def write_audit_log(session_id, node_name, tool_name, content):
 # ==========================================
 # 3. PAGE CONFIGURATION & ENTERPRISE THEME
 # ==========================================
-st.set_page_config(
-    page_title="FDE Supply Chain Dispatch Console",
-    page_icon="🧊",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
-
 st.markdown("""
 <style>
     .stApp { background-color: #0B0E14; color: #E2E8F0; }
@@ -121,7 +126,7 @@ if app_mode == "🧊 Dispatch Console":
     # TAB 1: CHAT UI & AGENT EXECUTION
     # ------------------------------------------
     st.title("Cold-Chain Incident Control Dashboard")
-    st.caption("Production Data Engineering Pipeline • Real-Time Decision Optimization Platform")
+    st.caption("Logistics assistant prototype • Telemetry, weather and SOP tools")
 
     for entry in st.session_state.ui_messages:
         with st.chat_message(entry["role"], avatar="👤" if entry["role"] == "user" else "🤖"):

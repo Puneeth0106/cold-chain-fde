@@ -2,6 +2,8 @@
 
 An Academy FDE prototype that combines a SQL Server fleet view, weather lookup and Pinecone SOP retrieval through a LangGraph dispatcher console.
 
+![Cold Chain architecture](docs/images/architecture.png)
+
 ## Local verification
 
 Python 3.12:
@@ -9,7 +11,7 @@ Python 3.12:
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements-offline.txt
+python -m pip install -r requirements-verification.txt
 python -m unittest discover -s tests -v
 ```
 
@@ -27,10 +29,10 @@ The SQL Server setup script expects an operator-supplied SQLCMD `AgentPassword` 
 
 ## Status and scope
 
-Two local work segments implement non-destructive SOP startup and retryable incremental ingestion, with an offline parser/lifecycle/journal foundation. [Delivery plan](docs/DELIVERY_PLAN.md) tracks the remaining segments and validation limits. The UI, SQL tools, live providers and model routing have not been verified. Ingestion has no distributed transaction or reader isolation.
+The implementation includes non-destructive SOP startup and retryable incremental ingestion, with an offline parser/lifecycle/journal foundation. [Delivery handoff](docs/DELIVERY_HANDOFF.md) and [delivery plan](docs/DELIVERY_PLAN.md) tracks the segments and validation limits. Missing-configuration UI startup is checked with the actual Streamlit script. Configured SQL tools, live providers and model routing remain unverified. Ingestion has no distributed transaction or reader isolation.
 
 ## Attribution and rights
 
-Source: Krish Naik Academy Cold Chain Logistics resources and [nimowhyca/cold-chain-logistics-FDE-Project](https://github.com/nimowhyca/cold-chain-logistics-FDE-Project). Original source attribution is retained. No redistribution license was identified in the acquired archive or upstream repository metadata. This working copy remains local pending clarification. No new license is asserted for upstream material.
+Source: Krish Naik Academy Cold Chain Logistics resources and [nimowhyca/cold-chain-logistics-FDE-Project](https://github.com/nimowhyca/cold-chain-logistics-FDE-Project). Original source attribution is retained. No redistribution license was identified in the acquired archive or upstream repository metadata. Published on the repository owner's explicit instruction. No new license is asserted for upstream material.
 
 The upstream dataset reference is retained in `data/source/data.txt`; dataset rights are separate from source rights. Course PDFs, the example policy, dataset, runtime cache and upstream deployment workflow remain outside this working copy.
